@@ -12,42 +12,23 @@
 
 #include "cub3d.h"
 
-void	calc_perp_dist( t_game *g )
+/*
+	Open or shut the door in the middle of the screen,
+	if it's within reach
+*/
+void	use_door( t_game *g )
 {
-	if (g->ray.hit == 0)
-		g->ray.perp_dist = g->ray.side.x - g->ray.delta.x;
+	t_ray	ray;
+	char	*cell;
+
+	ray = cast(g, g->dir, FLOOR);
+	if (ray.dist >= 1 || ray.cell == WALL)
+		return ;
+	cell = cell_at(g, ray.map.x, ray.map.y);
+	if (*cell == DOOR_SHUT)
+		*cell = DOOR_OPEN;
 	else
-		g->ray.perp_dist = g->ray.side.y - g->ray.delta.y;
-}
-
-void	set_door( t_game *g, t_vec map_pos )
-{
-	g->door.dist = g->ray.perp_dist;
-	if (map_pos.x == g->door.pos.x
-		&& map_pos.y == g->door.pos.y)
-		return ;
-	g->door.pos = map_pos;
-}
-
-void	open_door( t_game *g )
-{
-	if (g->door.dist == INT16_MAX)
-		return ;
-	if (g->door.dist < 1)
-	{
-		if (g->map[g->door.pos.y][g->door.pos.x] == '2')
-		{
-			g->map[g->door.pos.y][g->door.pos.x] = '3';
-			g->boom = true;
-			g->audio[OPEN].play = true;
-		}
-		else if (g->map[g->door.pos.y][g->door.pos.x] == '3')
-		{
-			g->map[g->door.pos.y][g->door.pos.x] = '2';
-			g->boom = true;
-			g->audio[CLOSE].play = true;
-		}
-		render_minimap(g);
-		g->moved = true;
-	}
+		*cell = DOOR_SHUT;
+	g->boom_end = now() + BOOM_TIME;
+	play(g, THUD);
 }

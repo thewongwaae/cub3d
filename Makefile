@@ -1,25 +1,24 @@
 NAME		= cub3D
 CC			= gcc
 RM			= rm -rf
-CFLAGS		= -Wall -Werror -Wextra -pthread
+CFLAGS		= -Wall -Werror -Wextra -O2
 MLX			= -lmlx -framework OpenGL -framework AppKit
 # MLX			= -lmlx -framework OpenGL -framework AppKit -L.
 MLXA		= libmlx.a
 INCLUDES	= -I includes
 
-CHECKS		= checks flood parse queue color
-HOOKS		= keypress mouse vertical horizontal
-INTERACTION	= door audio boom
-UTILS		= free gnl split strings stringss stringsss stringssss utils ft_strtok
-RENDER		= main pp render load_textures textures raycast
+CHECKS		= parse map
+HOOKS		= hooks move
+INTERACTION	= door audio
+UTILS		= utils
+RENDER		= main render textures raycast
 
 
 SRCS 		= $(addsuffix .c, $(addprefix srcs/checks/, $(CHECKS))) \
 			$(addsuffix .c, $(addprefix srcs/hooks/, $(HOOKS))) \
 			$(addsuffix .c, $(addprefix srcs/interaction/, $(INTERACTION))) \
 			$(addsuffix .c, $(addprefix srcs/render/, $(RENDER))) \
-			$(addsuffix .c, $(addprefix srcs/utils/, $(UTILS)))	\
-			$(addsuffix .c, $(addprefix srcs/seele/, $(SEELE)))
+			$(addsuffix .c, $(addprefix srcs/utils/, $(UTILS)))
 
 # SRCS = test.c
 

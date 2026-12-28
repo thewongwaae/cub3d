@@ -12,46 +12,43 @@
 
 #include "cub3d.h"
 
-int	is_walkable( char ch )
-{
-	return (ch == '0' || ch == 'N' || ch == 'S'
-		|| ch == 'E' || ch == 'W' || ch == '3');
-}
-
-double	get_center( int start, int end )
-{
-	return ((double)end - (((double)end
-				- (double)start) / 2));
-}
-
-int	all_found( int *found )
+int	ft_strlen( char *s )
 {
 	int	i;
 
 	i = 0;
-	while (i < 6)
-	{
-		if (found[i] != 1)
-			return (0);
+	while (s[i])
 		i++;
+	return (i);
+}
+
+void	die( char *msg )
+{
+	write(2, "Error: ", 7);
+	write(2, msg, ft_strlen(msg));
+	write(2, "\n", 1);
+	exit(1);
+}
+
+bool	starts_with( char *s, char *prefix )
+{
+	while (*prefix && *s == *prefix)
+	{
+		s++;
+		prefix++;
 	}
-	return (1);
+	return (!*prefix);
 }
 
-int	is_in_wall( t_game *game, int x, int y )
+double	now( void )
 {
-	int	map_x;
-	int	map_y;
+	struct timeval	t;
 
-	map_x = (int)(x / (double)CELL_SIZE);
-	map_y = (int)(y / (double)CELL_SIZE);
-	if (map_x < 0 || map_y < 0 || map_x >= game->msize.x
-		|| map_y >= game->msize.y)
-		return (1);
-	return (!is_walkable(game->map[map_y][map_x]));
+	gettimeofday(&t, NULL);
+	return (t.tv_sec + t.tv_usec / 1e6);
 }
 
-double	deg_to_rad( int angle )
+char	*cell_at( t_game *g, int x, int y )
 {
-	return ((double)angle * M_PI / (double)180);
+	return (&g->map[y * g->msize.x + x]);
 }

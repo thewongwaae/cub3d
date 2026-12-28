@@ -12,123 +12,62 @@
 
 #include "cub3d.h"
 
-/*
-	Draw a solid colour slate onto a specified mlx image
-*/
-static void	render_bg( t_img img, t_vec p1, t_vec p2, int color )
+static void	draw_square( t_game *g, t_vec pos, int size, int color )
 {
-	int	i;
-	int	j;
+	int	x;
+	int	y;
 
-	i = p1.x;
-	while (i < p2.x)
+	y = pos.y - 1;
+	while (++y < pos.y + size && y < WINSIZE_Y)
 	{
-		j = p1.y;
-		while (j < p2.y)
-			my_pp(img, j++, i, color);
-		i++;
+		x = pos.x - 1;
+		while (++x < pos.x + size && x < WINSIZE_X)
+			g->frame.px[y * (g->frame.line / 4) + x] = color;
 	}
 }
 
-/*
-	Draw a square cell with colour based on
-	it's char on the mapfile 
-*/
-static void	draw_cell( char ch, int h, int w, t_game *g )
+static void	draw_minimap( t_game *g )
 {
-	if (ch == '1')
-		render_cell(g->mmap, PINK,
-			h * CELL_SIZE, w * CELL_SIZE);
-	else if (ch == '2')
-		render_cell(g->mmap, GREEN,
-			h * CELL_SIZE, w * CELL_SIZE);
-	else if (ch == '3')
-		render_cell(g->mmap, BLUE,
-			h * CELL_SIZE, w * CELL_SIZE);
-	else if (is_walkable(ch))
-		render_cell(g->mmap, DARK_PURPLE,
-			h * CELL_SIZE, w * CELL_SIZE);
+	static int	colors[] = {DARK_PURPLE, PINK, GREEN, BLUE};
+	int			i;
+
+	i = -1;
+	while (++i < g->msize.x * g->msize.y)
+		if (g->map[i] != ' ')
+			draw_square(g, (t_vec){i % g->msize.x * CELL_SIZE,
+				i / g->msize.x * CELL_SIZE}, CELL_SIZE - 1,
+				colors[g->map[i] - FLOOR]);
+	draw_square(g, (t_vec){g->pos.x * CELL_SIZE, g->pos.y * CELL_SIZE},
+		PLAYER_SIZE, YELLOW);
 }
 
 /*
-	Render transparent background
-	Render minimap based on the 2D map array in
-	the game struct
+	Called by mlx as often as it can
+	Move by the time that passed, so that speed doesn't depend
+	on the frame rate, and redraw only when something changed
 */
-void	render_minimap( t_game *game )
+int	update( t_game *g )
 {
-	int	h;
-	int	w;
+	double	time;
 
-	render_bg(game->mmap, (t_vec){0, 0}, (t_vec){game->msize.y * CELL_SIZE,
-		game->msize.x * CELL_SIZE}, TRANS);
-	h = 0;
-	while (h < game->msize.y)
+	time = now();
+	if (time - g->last < FRAME_TIME)
+		return (0);
+	play(g, MUSIC);
+	move(g, fmin(time - g->last, 0.1) * STEPS_PER_SEC);
+	g->last = time;
+	if (g->boom_end && time >= g->boom_end)
 	{
-		w = 0;
-		while (w < ft_slen(game->map[h]))
-		{
-			draw_cell(game->map[h][w], h, w, game);
-			w++;
-		}
-		h++;
+		g->boom_end = 0;
+		g->moved = true;
 	}
-}
-
-/*
-	Render transparent background
-	Render raycast
-	Render a small dot representing the player
-*/
-static void	render_player( t_game *game )
-{
-	double	i;
-	double	j;
-
-	render_bg(game->p.img, (t_vec){0, 0}, (t_vec){game->msize.y * CELL_SIZE,
-		game->msize.x * CELL_SIZE}, TRANS);
-	i = game->p.pix.y;
-	while (i < (game->p.pix.y + game->p.size))
-	{
-		j = game->p.pix.x;
-		while (j < (game->p.pix.x + game->p.size))
-		{
-			my_pp(game->p.img, (int)(j), (int)(i), YELLOW);
-			j += 1.0;
-		}
-		i += 1.0;
-	}
-}
-
-/*
-	Modify player position based on input
-	Re-draw and put images to the window
-*/
-int	render( t_game *g )
-{
-	forward(g);
-	backward(g);
-	left(g);
-	strafe_left(g);
-	right(g);
-	strafe_right(g);
-	if (g->moved == true)
-	{
-		render_bg(g->bg, (t_vec){0, 0}, (t_vec){WINSIZE_Y / 2, WINSIZE_X},
-			g->tex->ceiling);
-		render_bg(g->bg, (t_vec){WINSIZE_Y / 2, 0},
-			(t_vec){WINSIZE_Y, WINSIZE_X}, g->tex->floor);
-		render_player(g);
-		raycast(g);
-		mlx_put_image_to_window(g->mlx, g->win,
-			g->bg.mlx_img, 0, 0);
-		mlx_put_image_to_window(g->mlx, g->win,
-			g->mmap.mlx_img, 0, 0);
-		mlx_put_image_to_window(g->mlx, g->win,
-			g->p.img.mlx_img, 0, 0);
-		if (g->boom == true)
-			boom(g);
-		g->moved = false;
-	}
+	if (!g->moved)
+		return (0);
+	g->moved = false;
+	raycast(g);
+	draw_minimap(g);
+	mlx_put_image_to_window(g->mlx, g->win, g->frame.mlx_img, 0, 0);
+	if (g->boom_end)
+		mlx_put_image_to_window(g->mlx, g->win, g->tex[ROCK].mlx_img, 0, 0);
 	return (0);
 }

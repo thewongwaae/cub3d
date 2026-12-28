@@ -13,134 +13,122 @@
 #include "cub3d.h"
 
 /*
-	Read all lines from give file
-	Return a 2d array of the file
+	Read the whole file into one string
+	First pass measures, second pass reads
 */
-static char	**cub_to_array( int fd )
+static char	*read_file( char *file )
 {
-	char	*read;
-	char	*buff;
-	char	*tmp;
-	char	**res;
+	char	tmp[1024];
+	char	*buf;
+	int		fd;
+	int		n;
+	int		size;
 
-	read = gnl(fd);
-	buff = ft_strdup("");
-	while (read)
+	size = 0;
+	fd = open(file, O_RDONLY);
+	n = read(fd, tmp, sizeof(tmp));
+	while (n > 0)
 	{
-		tmp = ft_strjoin(buff, read);
-		free(buff);
-		buff = tmp;
-		free(read);
-		read = gnl(fd);
+		size += n;
+		n = read(fd, tmp, sizeof(tmp));
 	}
-	ft_free(read);
-	res = ft_split(buff, '\n');
-	ft_free(buff);
-	return (res);
-}
-
-static void	find_texture_paths( char **mapfile, char **texs, t_game *game )
-{
-	int		i;
-	int		j;
-	char	*space;
-
-	i = -1;
-	while (++i < 6)
-	{
-		j = -1;
-		while (mapfile[++j])
-		{
-			if (!ft_strncmp(mapfile[j], texs[i], ft_slen(texs[i])))
-			{
-				space = ft_strchr(mapfile[j], ' ');
-				if (space)
-				{
-					game->paths[i] = ft_strdup(space + 1);
-					game->foundtex[i] += 1;
-					if (j > game->foundtex[6])
-						game->foundtex[6] = j;
-				}
-			}
-		}
-	}
-	game->paths[i] = NULL;
-}
-
-static int	parse_textures(char **mapfile, char **texs, t_game *game)
-{
-	find_texture_paths(mapfile, texs, game);
-	if (!all_found(game->foundtex))
-		return (0);
-	return (game->foundtex[6]);
+	close(fd);
+	buf = malloc(size + 1);
+	fd = open(file, O_RDONLY);
+	if (n < 0 || !buf || fd < 0 || read(fd, buf, size) != size)
+		die("Cannot read map file");
+	close(fd);
+	buf[size] = '\0';
+	return (buf);
 }
 
 /*
-	Skip past textures until the map section
-	Check for newlines in the map
-	Allocate space for map
-	Copy map into game struct while counting mapsize
+	Convert "r, g, b" to 0xRRGGBB
 */
-static int	parse_map( char **mapfile, t_game *game )
+static int	parse_color( char *s )
 {
+	int	color;
+	int	value;
 	int	i;
-	int	j;
+
+	color = 0;
+	i = -1;
+	while (++i < 3)
+	{
+		while (*s == ' ')
+			s++;
+		if (*s < '0' || *s > '9')
+			die("Bad color");
+		value = 0;
+		while (*s >= '0' && *s <= '9' && value < 256)
+			value = value * 10 + *s++ - '0';
+		while (*s == ' ')
+			s++;
+		if (value > 255 || *s != ",,"[i])
+			die("Bad color");
+		s += (*s == ',');
+		color = color << 8 | value;
+	}
+	return (color);
+}
+
+/*
+	Store one "ID value" line, return false if it isn't one
+*/
+static bool	parse_element( char *line, t_game *g )
+{
+	static char	*ids[6] = {"NO ", "SO ", "WE ", "EA ", "F ", "C "};
+	static bool	found[6];
+	int			i;
 
 	i = 0;
-	j = 0;
-	while (mapfile[i] && !ismapchar(mapfile[i][0]))
+	while (i < 6 && !starts_with(line, ids[i]))
 		i++;
-	while (mapfile[i + j])
-	{
-		if (mapfile[i + j][0] == '\n')
-			return (write(2, "Error: Newline in map", 22));
-		j++;
-	}
-	game->map = malloc(sizeof(char *) * (j + 1));
-	while (mapfile[i + game->msize.y])
-	{
-		game->map[game->msize.y] = ft_strdup(mapfile[i + game->msize.y]);
-		if (game->msize.x < ft_slen(mapfile[i + game->msize.y]))
-			game->msize.x = ft_slen(mapfile[i + game->msize.y]);
-		game->msize.y++;
-	}
-	game->map[game->msize.y] = NULL;
-	return (0);
+	if (i == 6)
+		return (false);
+	if (found[i])
+		die("Duplicate texture or color");
+	found[i] = true;
+	line += ft_strlen(ids[i]);
+	while (*line == ' ')
+		line++;
+	if (i < 4)
+		g->paths[i] = line;
+	else if (i == 4)
+		g->floor = parse_color(line);
+	else
+		g->ceiling = parse_color(line);
+	return (true);
 }
 
 /*
-	Assign file to FD, error check
-	Convert file to 2d array
-	Convert xpm textures and floor/ceiling rgb to mlx values
-	Copy map into seperate 2d array, error check
-
-	Note: since using int i to keep track of where we've
-	read until in the array, if a texture path is placed
-	below the mapfile, map will definitely not load correctly
+	Read the 6 elements in any order, skipping empty lines,
+	what remains must be the map
 */
-int	parse_mapfile( char *file, t_game *game )
+void	parse_mapfile( char *file, t_game *g )
 {
-	int		fd;
-	char	**mapfile;
-	char	**texs;
-	int		i;
+	char	*s;
+	char	*line;
+	int		found;
 
-	fd = open(file, O_RDONLY);
-	if (fd == -1)
-		return (write(2, "Error: File not found", 22));
-	mapfile = cub_to_array(fd);
-	if (!mapfile)
-		return (write(2, "Error: Failed to open", 22));
-	close(fd);
-	game->paths = malloc(sizeof(char *) * 7);
-	texs = ft_split("NO ,SO ,WE ,EA ,F ,C ", ',');
-	i = parse_textures(mapfile, texs, game);
-	free(game->foundtex);
-	free_tab(texs);
-	if (i == 0)
-		return (write(2, "Error: Incorrect path format", 28));
-	if (parse_map(mapfile + i, game))
-		return (1);
-	free_tab(mapfile);
-	return (0);
+	line = file + ft_strlen(file);
+	if (line - file < 5 || !starts_with(line - 4, ".cub"))
+		die("Invalid extension");
+	s = read_file(file);
+	found = 0;
+	while (found < 6)
+	{
+		line = s;
+		while (*s && *s != '\n')
+			s++;
+		if (!*s)
+			die("Missing texture or color");
+		*s++ = '\0';
+		if (*line && !parse_element(line, g))
+			die("Unknown line before map");
+		found += (*line != '\0');
+	}
+	while (*s == '\n')
+		s++;
+	load_map(s, g);
 }

@@ -12,59 +12,30 @@
 
 #include "cub3d.h"
 
-static void	music_player( char *path, char *volume)
+/*
+	Start a sound in its own process, unless it's still playing
+	Calling this every frame loops the sound
+	If the player can't run (exit code != 0), stop trying
+*/
+void	play( t_game *g, int sound )
 {
-	execl("/usr/bin/afplay", "afplay", path, "-v", volume, NULL);
-}
+	static char	*paths[SOUNDS] = {"audio/space_walk.mp3",
+		"audio/vine_boom.mp3", "audio/mgrr_alert.mp3"};
+	static char	*volumes[SOUNDS] = {"0.5", "1", "1"};
+	int			status;
 
-static void	play_audio( int type )
-{
-	pid_t	pid;
-	int		status;
-
-	pid = fork();
-	if (pid == 0)
+	status = 0;
+	if (g->sound[sound] < 0 || (g->sound[sound] > 0
+			&& waitpid(g->sound[sound], &status, WNOHANG) == 0))
+		return ;
+	g->sound[sound] = -1;
+	if (status != 0)
+		return ;
+	g->sound[sound] = fork();
+	if (g->sound[sound] == 0)
 	{
-		if (type == MUSIC)
-			music_player("audio/space_walk.mp3", "0.5");
-		else if (type == OPEN || type == CLOSE)
-			music_player("audio/vine_boom.mp3", "1");
-		else if (type == COLLIDE)
-			music_player("audio/mgrr_alert.mp3", "1");
-		exit(0);
-	}
-	waitpid(pid, &status, 0);
-}
-
-static void	*audio( void *arg )
-{
-	t_audio	*sound;
-
-	sound = (t_audio *)arg;
-	while (1)
-	{
-		if (sound->type == MUSIC)
-			play_audio(sound->type);
-		if ((sound->type == OPEN || sound->type == CLOSE
-				|| sound->type == COLLIDE) && sound->play == true)
-		{
-			play_audio(sound->type);
-			sound->play = false;
-		}
-	}
-	return (NULL);
-}
-
-void	audio_init( t_game *g )
-{
-	int	i;
-
-	i = 0;
-	while (i < 4)
-	{
-		g->audio[i].type = i;
-		g->audio[i].play = false;
-		pthread_create(&g->audio[i].tid, NULL, audio, &g->audio[i]);
-		i++;
+		execl("/usr/bin/afplay", "afplay", paths[sound],
+			"-v", volumes[sound], NULL);
+		_exit(1);
 	}
 }
