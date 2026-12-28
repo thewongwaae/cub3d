@@ -17,15 +17,17 @@ MLX			= -lmlx -framework OpenGL -framework AppKit $(MLXA)
 endif
 INCLUDES	= -I includes -I $(MLX_DIR)
 
-CHECKS		= parse map
-HOOKS		= hooks move
+CHECKS		= parse map level
+HOOKS		= hooks move mouse
+GAME		= generate maze levels path monsters things shoot
 INTERACTION	= door audio
-UTILS		= utils
-RENDER		= main render textures raycast
+UTILS		= utils text platform
+RENDER		= main render textures raycast columns sprites minimap hud font
 
 
 SRCS 		= $(addsuffix .c, $(addprefix srcs/checks/, $(CHECKS))) \
 			$(addsuffix .c, $(addprefix srcs/hooks/, $(HOOKS))) \
+			$(addsuffix .c, $(addprefix srcs/game/, $(GAME))) \
 			$(addsuffix .c, $(addprefix srcs/interaction/, $(INTERACTION))) \
 			$(addsuffix .c, $(addprefix srcs/render/, $(RENDER))) \
 			$(addsuffix .c, $(addprefix srcs/utils/, $(UTILS)))

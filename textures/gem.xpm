@@ -1,0 +1,24 @@
+/* XPM */
+static char *gem[] = {
+"16 16 4 1 ",
+". c #1482B4 ",
+"a c #3CE1EB ",
+"b c #E1FFFF ",
+"c c #FF00FF ",
+"cccccccccccccccc",
+"cccccccbbccccccc",
+"ccccccbaabcccccc",
+"cccccbaaa.bccccc",
+"ccccbaaaaa.bcccc",
+"cccbaabaaaa.bccc",
+"ccbaabaaaaa..bcc",
+"cbaaaaaaaaaa..bc",
+"c.aaaaaaaaaa...c",
+"cc.aaaaaaa....cc",
+"ccc.aaaaaa...ccc",
+"cccc.aaaa...cccc",
+"ccccc.aa...ccccc",
+"cccccc.a..cccccc",
+"ccccccc..ccccccc",
+"cccccccccccccccc"
+};

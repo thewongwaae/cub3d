@@ -1,0 +1,24 @@
+/* XPM */
+static char *heart[] = {
+"16 16 4 1 ",
+". c #6E0A1E ",
+"a c #E6283C ",
+"b c #FF00FF ",
+"c c #FFC8CD ",
+"bbbbbbbbbbbbbbbb",
+"bbbbbbbbbbbbbbbb",
+"bb...bbbbb...bbb",
+"b.aaa.bbb.aaa.bb",
+".acaaa.b.aaaaa.b",
+".accaaa.aaaaaa.b",
+".acaaaaaaaaaaa.b",
+".aaaaaaaaaaaaa.b",
+"b.aaaaaaaaaaa.bb",
+"bb.aaaaaaaaa.bbb",
+"bbb.aaaaaaa.bbbb",
+"bbbb.aaaaa.bbbbb",
+"bbbbb.aaa.bbbbbb",
+"bbbbbb.a.bbbbbbb",
+"bbbbbbb.bbbbbbbb",
+"bbbbbbbbbbbbbbbb"
+};

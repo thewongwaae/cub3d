@@ -28,21 +28,38 @@ static void	load_texture( t_game *g, t_img *img, char *path )
 		die(path);
 	src = (unsigned int *)mlx_get_data_addr(img->mlx_img, &bpp,
 			&img->line, &endian);
-	img->px = malloc(sizeof(int) * img->w * img->h);
-	if (!img->px)
-		die("Out of memory");
+	img->px = alloc(img->px, sizeof(int) * img->w * img->h);
 	i = -1;
 	while (++i < img->w * img->h)
 		img->px[i] = src[i % img->h * (img->line / 4) + i / img->h];
 }
 
-void	load_textures( t_game *g )
+void	load_walls( t_game *g )
 {
 	int	i;
 
-	g->paths[DOOR] = "./textures/amogus.xpm";
-	g->paths[ROCK] = "./textures/rock.xpm";
 	i = -1;
-	while (++i < TEXTURES)
+	while (++i < DOOR)
+	{
+		if (g->tex[i].mlx_img)
+			mlx_destroy_image(g->mlx, g->tex[i].mlx_img);
 		load_texture(g, &g->tex[i], g->paths[i]);
+	}
+}
+
+/*
+	Textures that are the same on every map
+*/
+void	load_textures( t_game *g )
+{
+	static char	*paths[] = {"textures/amogus.xpm", "textures/rock.xpm",
+		"textures/gem.xpm", "textures/heart.xpm",
+		"textures/monster_1.xpm", "textures/monster_2.xpm",
+		"textures/portal.xpm", "textures/blaster.xpm",
+		"textures/blaster_fire.xpm"};
+	int			i;
+
+	i = DOOR - 1;
+	while (++i < TEXTURES)
+		load_texture(g, &g->tex[i], paths[i - DOOR]);
 }

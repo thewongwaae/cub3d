@@ -19,12 +19,23 @@ void	rotate( t_game *g, double angle )
 	g->moved = true;
 }
 
+/*
+	Bumping into walls sets off the alert, except where there are
+	monsters: there it means that one saw you
+*/
+static void	bump( t_game *g )
+{
+	if (!g->count)
+		play(g, ALERT);
+}
+
 static bool	is_walkable( t_game *g, double x, double y )
 {
 	char	cell;
 
 	cell = *cell_at(g, x, y);
-	return (cell == FLOOR || cell == DOOR_OPEN);
+	return (cell == FLOOR || (cell == DOOR_OPEN
+			&& g->slide[(int)y * g->msize.x + (int)x] > 0.6));
 }
 
 /*
@@ -40,17 +51,19 @@ void	move( t_game *g, double steps )
 
 	if (g->key[TURN_L] != g->key[TURN_R])
 		rotate(g, (g->key[TURN_R] - g->key[TURN_L]) * g->sens * steps);
+	steps *= 1 + g->key[SPRINT] * (SPRINT_SPEED - 1);
 	ahead = (g->key[FORWARD] - g->key[BACKWARD]) * STEP_SIZE * steps;
 	side = (g->key[STRAFE_R] - g->key[STRAFE_L]) * STEP_SIZE * steps;
 	if (ahead == 0 && side == 0)
 		return ;
 	new.x = g->pos.x + g->dir.x * ahead - g->dir.y * side;
 	new.y = g->pos.y + g->dir.y * ahead + g->dir.x * side;
+	g->bob += steps * 0.3;
 	if (is_walkable(g, new.x, g->pos.y))
 		g->pos.x = new.x;
 	if (is_walkable(g, g->pos.x, new.y))
 		g->pos.y = new.y;
 	if (g->pos.x != new.x || g->pos.y != new.y)
-		play(g, COLLIDE);
+		bump(g);
 	g->moved = true;
 }

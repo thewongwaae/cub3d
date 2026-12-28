@@ -20,8 +20,11 @@
 void	play( t_game *g, int sound )
 {
 	static char	*paths[SOUNDS] = {"audio/space_walk.mp3",
-		"audio/vine_boom.mp3", "audio/mgrr_alert.mp3"};
-	static char	*volumes[SOUNDS] = {VOLUME_HALF, VOLUME_FULL, VOLUME_FULL};
+		"audio/vine_boom.mp3", "audio/mgrr_alert.mp3",
+		"audio/blaster.mp3", "audio/gem.mp3", "audio/hurt.mp3",
+		"audio/splat.mp3", "audio/seele_ult.mp3"};
+	static char	*volumes[SOUNDS] = {VOLUME_HALF, VOLUME_FULL, VOLUME_FULL,
+		VOLUME_HALF, VOLUME_FULL, VOLUME_FULL, VOLUME_FULL, VOLUME_HALF};
 	int			status;
 
 	status = 0;

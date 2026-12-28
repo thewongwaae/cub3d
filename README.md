@@ -1,29 +1,55 @@
 # CUB3D 
 
 This project was made by [Wong Hong You | hwong](https://github.com/thewongwaae) and [Nur Almas | nnorazma](https://github.com/M4rrs)
+![A sliding door, a monster and a gem, a shot, and the portal](docs/screenshot.png)
+
 ## How to run
 
 **macOS**
 
 ```bash
-make && ./cub3D maps/big.cub
+make && ./cub3D
 ```
 
 **Linux, or Windows through WSL2** (the first `make` downloads [minilibx-linux](https://github.com/42Paris/minilibx-linux))
 
 ```bash
 sudo apt install -y git build-essential libx11-dev libxext-dev mpg123
-make && ./cub3D maps/big.cub
+make && ./cub3D
 ```
+
+| Command | What you play |
+| --- | --- |
+| `./cub3D` | Endless mode: random mazes, bigger and more dangerous every level |
+| `./cub3D 1234` | Endless mode with a seed, to play the same levels again or share them |
+| `./cub3D maps/temple.cub` | A hand-made map with monsters |
+| `./cub3D maps/big.cub` | A plain map to walk around in |
+
+Find every gem, then step into the portal. Monsters wake up when you get close and find their way to you. Shut doors stop them.
 
 | Key | Action |
 | --- | --- |
 | `W` `A` `S` `D`, up, down | Move |
-| Left, right, mouse | Turn |
+| `Shift` | Run |
+| Mouse, left, right | Look around |
+| Left click, `F` | Shoot |
 | `Space` | Open or shut a door |
+| `P` / `R` | Pause / restart |
+| `M` / `L` | Minimap / lighting on or off |
 | `[` `]` `\` | Field of view down, up, reset |
-| `-` `=` `Backspace` | Turn speed down, up, reset |
+| `-` `=` `Backspace` | Turn speed of the arrow keys down, up, reset |
 | `Esc` | Quit |
+
+### Making maps
+
+| Character | Meaning |
+| --- | --- |
+| `0` `1` | Floor, wall |
+| `2` `3` | Shut door, open door |
+| `N` `S` `W` `E` | Player and the direction they face |
+| `G` `H` `M` `X` | Gem, heart, monster, exit portal |
+
+Any map with a gem, heart, monster or portal becomes a game. Without a portal, the last gem wins.
 
 ### **Current Workflow:**
 * [Map Parsing](#map-parsing)
