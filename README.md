@@ -12,7 +12,7 @@ make && ./cub3D maps/big.cub
 **Linux, or Windows through WSL2** (the first `make` downloads [minilibx-linux](https://github.com/42Paris/minilibx-linux))
 
 ```bash
-sudo apt install -y git make gcc libx11-dev libxext-dev mpg123
+sudo apt install -y git build-essential libx11-dev libxext-dev mpg123
 make && ./cub3D maps/big.cub
 ```
 
