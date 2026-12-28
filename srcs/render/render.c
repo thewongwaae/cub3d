@@ -42,6 +42,15 @@ static void	draw_minimap( t_game *g )
 }
 
 /*
+	The window was covered or resized, draw it again
+*/
+int	expose_hook( t_game *g )
+{
+	g->moved = true;
+	return (0);
+}
+
+/*
 	Called by mlx as often as it can
 	Move by the time that passed, so that speed doesn't depend
 	on the frame rate, and redraw only when something changed
@@ -52,7 +61,7 @@ int	update( t_game *g )
 
 	time = now();
 	if (time - g->last < FRAME_TIME)
-		return (0);
+		return (usleep(1000));
 	play(g, MUSIC);
 	move(g, fmin(time - g->last, 0.1) * STEPS_PER_SEC);
 	g->last = time;

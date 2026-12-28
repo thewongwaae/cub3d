@@ -21,7 +21,7 @@ void	play( t_game *g, int sound )
 {
 	static char	*paths[SOUNDS] = {"audio/space_walk.mp3",
 		"audio/vine_boom.mp3", "audio/mgrr_alert.mp3"};
-	static char	*volumes[SOUNDS] = {"0.5", "1", "1"};
+	static char	*volumes[SOUNDS] = {VOLUME_HALF, VOLUME_FULL, VOLUME_FULL};
 	int			status;
 
 	status = 0;
@@ -34,8 +34,8 @@ void	play( t_game *g, int sound )
 	g->sound[sound] = fork();
 	if (g->sound[sound] == 0)
 	{
-		execl("/usr/bin/afplay", "afplay", paths[sound],
-			"-v", volumes[sound], NULL);
+		execlp(SOUND_PLAYER, SOUND_PLAYER, VOLUME_FLAG,
+			volumes[sound], paths[sound], NULL);
 		_exit(1);
 	}
 }

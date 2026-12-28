@@ -17,12 +17,13 @@
 */
 static void	set_key( int keycode, t_game *g, bool held )
 {
-	static int	codes[KEYS] = {13, 1, 0, 2, 123, 124};
+	static int	codes[KEYS] = {KEY_W, KEY_S, KEY_A, KEY_D,
+		KEY_LEFT, KEY_RIGHT};
 	int			i;
 
-	if (keycode == 126)
+	if (keycode == KEY_UP)
 		keycode = codes[FORWARD];
-	else if (keycode == 125)
+	else if (keycode == KEY_DOWN)
 		keycode = codes[BACKWARD];
 	i = -1;
 	while (++i < KEYS)
@@ -37,21 +38,21 @@ static void	set_key( int keycode, t_game *g, bool held )
 int	key_down( int keycode, t_game *g )
 {
 	set_key(keycode, g, true);
-	if (keycode == 33 && g->fov > 15)
+	if (keycode == KEY_FOV_DOWN && g->fov > 15)
 		g->fov--;
-	else if (keycode == 30 && g->fov < 120)
+	else if (keycode == KEY_FOV_UP && g->fov < 120)
 		g->fov++;
-	else if (keycode == 42)
+	else if (keycode == KEY_FOV_RESET)
 		g->fov = DEFAULT_FOV;
-	else if (keycode == 27 && g->sens > 0.00002)
+	else if (keycode == KEY_SENS_DOWN && g->sens > 0.00002)
 		g->sens /= 2;
-	else if (keycode == 24 && g->sens < 0.95)
+	else if (keycode == KEY_SENS_UP && g->sens < 0.95)
 		g->sens += 0.05;
-	else if (keycode == 51)
+	else if (keycode == KEY_SENS_RESET)
 		g->sens = DEFAULT_SENS;
-	else if (keycode == 49)
+	else if (keycode == KEY_SPACE)
 		use_door(g);
-	else if (keycode == 53)
+	else if (keycode == KEY_ESC)
 		endgame(g);
 	g->moved = true;
 	return (0);

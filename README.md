@@ -1,6 +1,30 @@
 # CUB3D 
 
 This project was made by [Wong Hong You | hwong](https://github.com/thewongwaae) and [Nur Almas | nnorazma](https://github.com/M4rrs)
+## How to run
+
+**macOS**
+
+```bash
+make && ./cub3D maps/big.cub
+```
+
+**Linux, or Windows through WSL2** (the first `make` downloads [minilibx-linux](https://github.com/42Paris/minilibx-linux))
+
+```bash
+sudo apt install -y git make gcc libx11-dev libxext-dev mpg123
+make && ./cub3D maps/big.cub
+```
+
+| Key | Action |
+| --- | --- |
+| `W` `A` `S` `D`, up, down | Move |
+| Left, right, mouse | Turn |
+| `Space` | Open or shut a door |
+| `[` `]` `\` | Field of view down, up, reset |
+| `-` `=` `Backspace` | Turn speed down, up, reset |
+| `Esc` | Quit |
+
 ### **Current Workflow:**
 * [Map Parsing](#map-parsing)
 * [Top-down player movement](#top-down-player-movement)

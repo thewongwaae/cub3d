@@ -21,7 +21,7 @@
 # include <signal.h>
 # include <sys/time.h>
 # include <sys/wait.h>
-# include "../mlx/mlx.h"
+# include "mlx.h"
 
 # define WINSIZE_X 1600
 # define WINSIZE_Y 900
@@ -48,6 +48,51 @@
 # define WALL '1'
 # define DOOR_SHUT '2'
 # define DOOR_OPEN '3'
+
+/* Key codes and sound player: macOS uses its own, Linux uses X11's */
+# ifdef __APPLE__
+#  define KEY_W 13
+#  define KEY_A 0
+#  define KEY_S 1
+#  define KEY_D 2
+#  define KEY_UP 126
+#  define KEY_DOWN 125
+#  define KEY_LEFT 123
+#  define KEY_RIGHT 124
+#  define KEY_SPACE 49
+#  define KEY_ESC 53
+#  define KEY_FOV_DOWN 33
+#  define KEY_FOV_UP 30
+#  define KEY_FOV_RESET 42
+#  define KEY_SENS_DOWN 27
+#  define KEY_SENS_UP 24
+#  define KEY_SENS_RESET 51
+#  define SOUND_PLAYER "afplay"
+#  define VOLUME_FLAG "-v"
+#  define VOLUME_HALF "0.5"
+#  define VOLUME_FULL "1"
+# else
+#  define KEY_W 'w'
+#  define KEY_A 'a'
+#  define KEY_S 's'
+#  define KEY_D 'd'
+#  define KEY_UP 0XFF52
+#  define KEY_DOWN 0XFF54
+#  define KEY_LEFT 0XFF51
+#  define KEY_RIGHT 0XFF53
+#  define KEY_SPACE ' '
+#  define KEY_ESC 0XFF1B
+#  define KEY_FOV_DOWN '['
+#  define KEY_FOV_UP ']'
+#  define KEY_FOV_RESET 0X5C
+#  define KEY_SENS_DOWN '-'
+#  define KEY_SENS_UP '='
+#  define KEY_SENS_RESET 0XFF08
+#  define SOUND_PLAYER "mpg123"
+#  define VOLUME_FLAG "-qf"
+#  define VOLUME_HALF "16384"
+#  define VOLUME_FULL "32768"
+# endif
 
 enum e_texture
 {
@@ -152,6 +197,7 @@ void	load_map( char *s, t_game *g );
 int		key_down( int keycode, t_game *g );
 int		key_up( int keycode, t_game *g );
 int		mouse_hook( int x, int y, t_game *g );
+int		expose_hook( t_game *g );
 int		endgame( t_game *g );
 void	rotate( t_game *g, double angle );
 void	move( t_game *g, double steps );

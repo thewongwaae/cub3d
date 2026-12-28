@@ -39,8 +39,9 @@ int	main( int ac, char **av )
 	parse_mapfile(av[1], &g);
 	init_mlx(&g);
 	mlx_hook(g.win, 2, (1L << 0), key_down, &g);
-	mlx_hook(g.win, 3, (1L << 0), key_up, &g);
+	mlx_hook(g.win, 3, (1L << 1), key_up, &g);
 	mlx_hook(g.win, 6, (1L << 6), mouse_hook, &g);
+	mlx_hook(g.win, 12, (1L << 15), expose_hook, &g);
 	mlx_hook(g.win, 17, (1L << 17), endgame, &g);
 	mlx_loop_hook(g.mlx, update, &g);
 	mlx_loop(g.mlx);

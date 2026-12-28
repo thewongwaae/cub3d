@@ -15,12 +15,15 @@
 /*
 	Open or shut the door in the middle of the screen,
 	if it's within reach
+	Ignored during the boom, so holding the key doesn't flicker
 */
 void	use_door( t_game *g )
 {
 	t_ray	ray;
 	char	*cell;
 
+	if (g->boom_end)
+		return ;
 	ray = cast(g, g->dir, FLOOR);
 	if (ray.dist >= 1 || ray.cell == WALL)
 		return ;

@@ -24,9 +24,9 @@ int	ft_strlen( char *s )
 
 void	die( char *msg )
 {
-	write(2, "Error: ", 7);
-	write(2, msg, ft_strlen(msg));
-	write(2, "\n", 1);
+	if (write(2, "Error: ", 7) < 0 || write(2, msg, ft_strlen(msg)) < 0
+		|| write(2, "\n", 1) < 0)
+		exit(2);
 	exit(1);
 }
 

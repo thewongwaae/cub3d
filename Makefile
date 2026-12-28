@@ -1,11 +1,21 @@
 NAME		= cub3D
 CC			= gcc
 RM			= rm -rf
-CFLAGS		= -Wall -Werror -Wextra -O2
-MLX			= -lmlx -framework OpenGL -framework AppKit
-# MLX			= -lmlx -framework OpenGL -framework AppKit -L.
+CFLAGS		= -Wall -Werror -Wextra -O2 -std=gnu11
+
+# Linux (and Windows through WSL2) downloads and builds its own mlx
+ifeq ($(shell uname), Linux)
+MLX_DIR		= mlx_linux
+MLX_URL		= https://github.com/42Paris/minilibx-linux
+MLX_COMMIT	= f07d00f07c5c652223f505b526f84dab73cf2598
+MLXA		= $(MLX_DIR)/libmlx.a
+MLX			= $(MLXA) -lXext -lX11 -lm
+else
+MLX_DIR		= mlx
 MLXA		= libmlx.a
-INCLUDES	= -I includes
+MLX			= -lmlx -framework OpenGL -framework AppKit $(MLXA)
+endif
+INCLUDES	= -I includes -I $(MLX_DIR)
 
 CHECKS		= parse map
 HOOKS		= hooks move
@@ -25,17 +35,30 @@ SRCS 		= $(addsuffix .c, $(addprefix srcs/checks/, $(CHECKS))) \
 OBJS_DIR	= objs/
 OBJS		= $(addprefix $(OBJS_DIR), $(SRCS:c=o))
 
-$(OBJS_DIR)%.o: %.c
+all: $(NAME)
+
+ifeq ($(shell uname), Linux)
+$(MLX_DIR)/mlx.h:
+	@$(RM) $(MLX_DIR)
+	git clone -q $(MLX_URL) $(MLX_DIR)
+	git -C $(MLX_DIR) checkout -q $(MLX_COMMIT)
+
+$(MLXA): | $(MLX_DIR)/mlx.h
+	@$(MAKE) -s -C $(MLX_DIR) -f Makefile.mk INC=/usr/include \
+		CC="$(CC) -std=gnu11 -w"
+endif
+
+$(OBJS): | $(MLXA)
+
+$(OBJS_DIR)%.o: %.c includes/cub3d.h
 	@mkdir -p $(dir $@)
 	@printf "\033[0;33;1mGenerating cub3D objects... %-33.33s\r" $@
 	@$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(NAME): $(OBJS)
 	@echo "\n\n\033[0;32;1mCompiling cub3D..."
-	@$(CC) $(CFLAGS) $(OBJS) -o $(NAME) $(MLX) $(MLXA)
+	@$(CC) $(CFLAGS) $(OBJS) -o $(NAME) $(MLX)
 	@echo "\n\033[0mDone !"
-
-all: $(NAME)
 
 clean:
 	@echo "\033[38;5;160;1mRemoving objects..."
