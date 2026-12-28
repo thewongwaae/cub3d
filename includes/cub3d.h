@@ -85,6 +85,7 @@
 #  define KEY_SPACE 49
 #  define KEY_ESC 53
 #  define KEY_SHIFT 257
+#  define KEY_C 8
 #  define KEY_F 3
 #  define KEY_L 37
 #  define KEY_M 46
@@ -112,6 +113,7 @@
 #  define KEY_SPACE ' '
 #  define KEY_ESC 0XFF1B
 #  define KEY_SHIFT 0XFFE1
+#  define KEY_C 'c'
 #  define KEY_F 'f'
 #  define KEY_L 'l'
 #  define KEY_M 'm'
@@ -287,6 +289,7 @@ typedef struct s_game
 	int				horizon;
 	double			bob;
 	bool			lights;
+	bool			mouse_free;
 	bool			show_map;
 	int				state;
 	int				level;
@@ -319,7 +322,7 @@ int				endgame( t_game *g );
 void			rotate( t_game *g, double angle );
 void			move( t_game *g, double steps );
 void			warp_mouse( t_game *g, int x, int y );
-void			hide_mouse( t_game *g );
+void			capture_mouse( t_game *g, bool on );
 
 /* GAME */
 void			generate( t_game *g );

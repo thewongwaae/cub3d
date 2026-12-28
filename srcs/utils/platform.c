@@ -22,10 +22,13 @@ void	warp_mouse( t_game *g, int x, int y )
 	mlx_mouse_move(g->win, x, y);
 }
 
-void	hide_mouse( t_game *g )
+void	capture_mouse( t_game *g, bool on )
 {
-	(void)g;
-	mlx_mouse_hide();
+	g->mouse_free = !on;
+	if (on)
+		mlx_mouse_hide();
+	else
+		mlx_mouse_show();
 }
 
 #else
@@ -35,9 +38,13 @@ void	warp_mouse( t_game *g, int x, int y )
 	mlx_mouse_move(g->mlx, g->win, x, y);
 }
 
-void	hide_mouse( t_game *g )
+void	capture_mouse( t_game *g, bool on )
 {
-	mlx_mouse_hide(g->mlx, g->win);
+	g->mouse_free = !on;
+	if (on)
+		mlx_mouse_hide(g->mlx, g->win);
+	else
+		mlx_mouse_show(g->mlx, g->win);
 }
 
 #endif

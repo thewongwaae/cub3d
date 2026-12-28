@@ -34,6 +34,7 @@ Find every gem, then step into the portal. Monsters wake up when you get close a
 | Mouse, left, right | Look around |
 | Left click, `F` | Shoot |
 | `Space` | Open or shut a door |
+| `C` | Free the mouse, or capture it again |
 | `P` / `R` | Pause / restart |
 | `M` / `L` | Minimap / lighting on or off |
 | `[` `]` `\` | Field of view down, up, reset |

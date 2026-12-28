@@ -17,18 +17,21 @@
 	Close to the window's edge the pointer is sent back to the
 	middle, so that you can keep turning. prev is then unknown
 	until the next event
+	A free mouse does nothing here
 */
 int	mouse_hook( int x, int y, t_game *g )
 {
 	static t_vec	prev = {-1, -1};
 
-	if (prev.x != -1 && g->state == PLAYING)
+	if (prev.x != -1 && !g->mouse_free && g->state == PLAYING)
 	{
 		rotate(g, (x - prev.x) * MOUSE_SENS);
 		g->pitch = fmax(-MAX_PITCH, fmin(MAX_PITCH, g->pitch + prev.y - y));
 	}
 	prev = (t_vec){x, y};
-	if (g->state == PLAYING && (x < 100 || y < 100 || x > WINSIZE_X - 100
+	if (g->mouse_free)
+		prev.x = -1;
+	else if (g->state == PLAYING && (x < 100 || y < 100 || x > WINSIZE_X - 100
 			|| y > WINSIZE_Y - 100))
 	{
 		warp_mouse(g, WINSIZE_X / 2, WINSIZE_Y / 2);

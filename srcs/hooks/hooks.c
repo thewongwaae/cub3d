@@ -65,6 +65,8 @@ int	key_down( int keycode, t_game *g )
 		g->state = !g->state;
 	else if (keycode == KEY_R && (g->count || g->state >= DEAD))
 		restart(g);
+	else if (keycode == KEY_C)
+		capture_mouse(g, g->mouse_free);
 	else if (keycode == KEY_ESC)
 		endgame(g);
 	g->moved = true;

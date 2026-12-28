@@ -28,7 +28,7 @@ static void	init_mlx( t_game *g )
 		die("Cannot open window");
 	g->frame.px = (unsigned int *)mlx_get_data_addr(g->frame.mlx_img,
 			&bpp, &g->frame.line, &endian);
-	hide_mouse(g);
+	capture_mouse(g, true);
 }
 
 static void	set_hooks( t_game *g )
